@@ -1,0 +1,162 @@
+@model LearnLift.Models.AttendanceIndexViewModel
+@{
+    ViewData["Title"] = "Attendance Records";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="text-teal mb-0">Attendance Tracking</h2>
+        <small class="text-muted">View attendance percentage per student and per subject.</small>
+    </div>
+    <a asp-action="Mark" class="btn btn-teal">+ Mark Class Attendance</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Student</label>
+                <select name="studentId" asp-items="ViewBag.Students" class="form-select">
+                    <option value="">All Students</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Subject</label>
+                <select name="subjectId" asp-items="ViewBag.Subjects" class="form-select">
+                    <option value="">All Subjects</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Class</label>
+                <select name="classFilter" asp-items="ViewBag.Classes" class="form-select">
+                    <option value="">All Classes</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold text-teal">Attendance % Per Subject</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Present / Total</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.SubjectSummaries)
+                            {
+                                <tr>
+                                    <td>@s.Label</td>
+                                    <td>@s.PresentSessions / @s.TotalSessions</td>
+                                    <td><strong>@s.Percentage.ToString("0.0")%</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold text-teal">Attendance % Per Student</div>
+            <div class="card-body p-0" style="max-height: 320px; overflow-y: auto;">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Present / Total</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.StudentSummaries)
+                            {
+                                <tr>
+                                    <td>@s.Label</td>
+                                    <td>@s.SubLabel</td>
+                                    <td>@s.PresentSessions / @s.TotalSessions</td>
+                                    <td>
+                                        <span class="badge @(s.Percentage < 75 ? "badge-review" : "badge-regular")">
+                                            @s.Percentage.ToString("0.0")%
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold text-teal">Recent Attendance Entries</div>
+    <div class="card-body p-0">
+        @if (Model.Records.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">No attendance records found.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Roll No</th>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rec in Model.Records)
+                        {
+                            <tr>
+                                <td>@rec.Date.ToString("dd MMM yyyy")</td>
+                                <td>@(rec.Student?.RollNo ?? "-")</td>
+                                <td>@(rec.Student?.FullName ?? "-")</td>
+                                <td>@(rec.Subject?.Name ?? "-")</td>
+                                <td>
+                                    @if (rec.IsPresent)
+                                    {
+                                        <span class="badge badge-regular">Present</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-review">Absent</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this attendance entry?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@rec.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

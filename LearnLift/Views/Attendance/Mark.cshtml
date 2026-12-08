@@ -1,0 +1,82 @@
+@model LearnLift.Models.AttendanceMarkViewModel
+@{
+    ViewData["Title"] = "Mark Attendance";
+}
+
+<h2 class="text-teal mb-3">Mark Class Attendance</h2>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Mark" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Select Class / Semester</label>
+                <select name="className" asp-items="ViewBag.Classes" class="form-select"></select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-teal w-100">Load Students</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Mark" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ClassName" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="SubjectId" class="form-label fw-semibold"></label>
+                    <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Date" class="form-label fw-semibold"></label>
+                    <input asp-for="Date" class="form-control" />
+                </div>
+            </div>
+
+            @if (Model.Rows.Count == 0)
+            {
+                <div class="alert alert-info">No students found in class <strong>@Model.ClassName</strong>.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th class="text-center" style="width: 160px;">Present?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Rows.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        @Model.Rows[i].RollNo
+                                        <input type="hidden" asp-for="Rows[i].StudentId" />
+                                        <input type="hidden" asp-for="Rows[i].RollNo" />
+                                        <input type="hidden" asp-for="Rows[i].FullName" />
+                                    </td>
+                                    <td>@Model.Rows[i].FullName</td>
+                                    <td class="text-center">
+                                        <input asp-for="Rows[i].IsPresent" class="form-check-input" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-teal">Save Attendance</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>

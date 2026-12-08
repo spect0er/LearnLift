@@ -1,0 +1,94 @@
+@model List<LearnLift.Models.Assessment>
+@{
+    ViewData["Title"] = "Assessments & Marks";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="text-teal mb-0">Assessments &amp; Marks</h2>
+        <small class="text-muted">View recorded marks or enter marks individually or in bulk for a class.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-teal">+ Add Assessment</a>
+        <a asp-action="BulkEntry" class="btn btn-outline-teal">Bulk Marks Entry</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Student</label>
+                <select name="studentId" asp-items="ViewBag.Students" class="form-select">
+                    <option value="">All Students</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Subject</label>
+                <select name="subjectId" asp-items="ViewBag.Subjects" class="form-select">
+                    <option value="">All Subjects</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Filter by Class</label>
+                <select name="classFilter" asp-items="ViewBag.Classes" class="form-select">
+                    <option value="">All Classes</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">No assessments found for the selected filters.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Marks</th>
+                            <th>Percentage</th>
+                            <th>Date</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            double pct = item.MaxMarks > 0 ? Math.Round(item.MarksObtained * 100.0 / item.MaxMarks, 1) : 0;
+                            <tr>
+                                <td class="fw-semibold">@(item.Student?.RollNo ?? "-")</td>
+                                <td>@(item.Student?.FullName ?? "-")</td>
+                                <td>@(item.Subject?.Name ?? "-")</td>
+                                <td>@item.AssessmentType</td>
+                                <td>@item.MarksObtained / @item.MaxMarks</td>
+                                <td>@pct.ToString("0.0")%</td>
+                                <td>@item.AssessmentDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-end">
+                                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this assessment record?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

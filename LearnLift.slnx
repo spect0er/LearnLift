@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/LearnLift/">
+    <Project Path="LearnLift/ConsoleDemos/ConsoleDemos.csproj" />
+  </Folder>
+  <Project Path="LearnLift/LearnLift.csproj" />
+</Solution>

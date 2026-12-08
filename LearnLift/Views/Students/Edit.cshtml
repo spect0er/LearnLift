@@ -1,0 +1,58 @@
+@model LearnLift.Models.StudentFormViewModel
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<h2 class="text-teal mb-3">Edit Student</h2>
+
+<div class="card border-0 shadow-sm col-lg-8">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="RollNo" class="form-label fw-semibold"></label>
+                    <input asp-for="RollNo" class="form-control" />
+                    <span asp-validation-for="RollNo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="FullName" class="form-label fw-semibold"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ClassName" class="form-label fw-semibold"></label>
+                    <input asp-for="ClassName" class="form-control" />
+                    <span asp-validation-for="ClassName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Section" class="form-label fw-semibold"></label>
+                    <input asp-for="Section" class="form-control" />
+                    <span asp-validation-for="Section" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="GuardianContact" class="form-label fw-semibold"></label>
+                    <input asp-for="GuardianContact" class="form-control" />
+                    <span asp-validation-for="GuardianContact" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-teal">Update Student</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

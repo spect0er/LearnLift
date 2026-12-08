@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Reports Hub";
+}
+
+<h2 class="text-teal mb-3">Reports &amp; Data Export</h2>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="text-teal">Class Performance Report &amp; CSV Export</h5>
+                <p class="text-muted small">
+                    View a print-friendly summary of every student&rsquo;s marks percentage, attendance percentage, and monitoring status, or export it as CSV.
+                </p>
+                <a asp-action="ClassReport" class="btn btn-teal">Open Class Report</a>
+                <a asp-action="ExportClassCsv" class="btn btn-outline-teal">Download CSV</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="text-teal">Individual Student Printable Report</h5>
+                <p class="text-muted small">
+                    Select a learner to generate a printable academic progress and remedial plan summary.
+                </p>
+                <form method="get" asp-action="StudentReport" class="d-flex gap-2">
+                    <select name="id" asp-items="ViewBag.Students" class="form-select"></select>
+                    <button type="submit" class="btn btn-teal text-nowrap">Open Report</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h5 class="text-teal mb-1">Admin File Import: Import Marks from CSV / TXT</h5>
+                        <p class="text-muted small mb-0">
+                            Upload a CSV or text file to import assessment scores line-by-line with full row validation and an output import log file.
+                        </p>
+                    </div>
+                    <a asp-action="ImportMarks" class="btn btn-teal">Open Marks Importer</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,43 @@
+@model LearnLift.Models.RuleSetting
+@{
+    ViewData["Title"] = "Rule Thresholds";
+}
+
+<h2 class="text-teal mb-3">Configurable Review Rule Thresholds</h2>
+
+<div class="card border-0 shadow-sm col-lg-6">
+    <div class="card-body p-4">
+        <p class="text-muted small">
+            Students whose overall marks percentage or attendance percentage falls below these thresholds are suggested under
+            <strong>Needs Teacher Review</strong>.
+        </p>
+
+        <form asp-action="RuleSettings" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="MarksThreshold" class="form-label fw-semibold"></label>
+                <input asp-for="MarksThreshold" class="form-control" />
+                <span asp-validation-for="MarksThreshold" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AttendanceThreshold" class="form-label fw-semibold"></label>
+                <input asp-for="AttendanceThreshold" class="form-control" />
+                <span asp-validation-for="AttendanceThreshold" class="text-danger small"></span>
+            </div>
+
+            <div class="small text-muted mb-3">
+                Last updated by: <strong>@Model.UpdatedBy</strong> on @Model.UpdatedOn.ToString("dd MMM yyyy HH:mm") UTC
+            </div>
+
+            <button type="submit" class="btn btn-teal">Save Thresholds</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

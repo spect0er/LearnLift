@@ -1,0 +1,88 @@
+@model LearnLift.Services.StudentAnalysisResult
+@{
+    ViewData["Title"] = $"Student Report - {Model.FullName}";
+    var plans = ViewBag.Plans as List<LearnLift.Models.RemedialPlan> ?? new List<LearnLift.Models.RemedialPlan>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="text-teal mb-0">Learner Progress Report</h2>
+        <small class="text-muted">Generated on @DateTime.Now.ToString("dd MMM yyyy, HH:mm")</small>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" onclick="window.print()" class="btn btn-teal">Print Report</button>
+        <a asp-controller="Students" asp-action="Details" asp-route-id="@Model.StudentId" class="btn btn-outline-secondary">Back to Profile</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <h4 class="text-teal mb-1">@Model.FullName (@Model.RollNo)</h4>
+        <div class="text-muted mb-3">@Model.ClassName &bull; Section @Model.Section</div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <strong>Overall Marks:</strong> @Model.MarksPercentage.ToString("0.0")%
+            </div>
+            <div class="col-md-4">
+                <strong>Attendance:</strong> @Model.AttendancePercentage.ToString("0.0")%
+            </div>
+            <div class="col-md-4">
+                <strong>Status:</strong>
+                <span class="badge @(Model.NeedsReview ? "badge-review" : "badge-regular")">@Model.Status</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold text-teal">Subject-Wise Summary</div>
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Subject</th>
+                    <th>Marks %</th>
+                    <th>Attendance %</th>
+                    <th>Remark</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sub in Model.SubjectBreakdown)
+                {
+                    <tr>
+                        <td>@sub.SubjectCode</td>
+                        <td>@sub.SubjectName</td>
+                        <td>@sub.MarksPercentage.ToString("0.0")%</td>
+                        <td>@sub.AttendancePercentage.ToString("0.0")%</td>
+                        <td>@(sub.NeedsFocus ? "Focus Area" : "On Track")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold text-teal">Remedial Support History</div>
+    <div class="card-body">
+        @if (plans.Count == 0)
+        {
+            <p class="text-muted mb-0">No remedial plans recorded.</p>
+        }
+        else
+        {
+            @foreach (var p in plans)
+            {
+                <div class="border-bottom pb-2 mb-2">
+                    <strong>@p.Status</strong> &bull; @p.StartDate.ToString("dd MMM yyyy") &bull; @p.RecommendedActivities
+                    @if (!string.IsNullOrWhiteSpace(p.Notes))
+                    {
+                        <div class="small text-muted">@p.Notes</div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

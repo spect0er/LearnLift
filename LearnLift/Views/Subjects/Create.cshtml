@@ -1,0 +1,43 @@
+@model LearnLift.Models.SubjectFormViewModel
+@{
+    ViewData["Title"] = "Add Subject";
+}
+
+<h2 class="text-teal mb-3">Add Subject</h2>
+
+<div class="card border-0 shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label fw-semibold"></label>
+                <input asp-for="Code" class="form-control" placeholder="e.g. CS503" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-semibold"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Semester" class="form-label fw-semibold"></label>
+                <input asp-for="Semester" class="form-control" placeholder="e.g. BCA Sem 5" />
+                <span asp-validation-for="Semester" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-teal">Save Subject</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

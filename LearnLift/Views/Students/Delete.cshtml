@@ -1,0 +1,30 @@
+@model LearnLift.Models.Student
+@{
+    ViewData["Title"] = "Delete Student";
+}
+
+<h2 class="text-teal mb-3">Confirm Student Removal</h2>
+
+<div class="card border-0 shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <div class="alert alert-warning">
+            Are you sure you want to remove <strong>@Model.FullName (@Model.RollNo)</strong>? This will also delete their assessments, attendance logs, and remedial plans.
+        </div>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-4">Roll Number</dt>
+            <dd class="col-sm-8">@Model.RollNo</dd>
+            <dt class="col-sm-4">Class / Section</dt>
+            <dd class="col-sm-8">@Model.ClassName - @Model.Section</dd>
+            <dt class="col-sm-4">Email</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

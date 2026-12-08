@@ -1,0 +1,130 @@
+@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LearnLift</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-teal shadow-sm mb-4">
+            <div class="container-fluid px-3">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    LearnLift
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Students" asp-action="Index">Students</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Academics</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Assessments" asp-action="Index">Assessments &amp; Marks</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Assessments" asp-action="BulkEntry">Bulk Marks Entry</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Index">Attendance Records</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Mark">Mark Attendance</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Analysis &amp; Support</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Analysis" asp-action="NeedsReview">Needs Teacher Review</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Analysis" asp-action="RankedList">Ranked List</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Plans" asp-action="Index">Remedial Plans</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reports" asp-action="Index">Reports</a>
+                            </li>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Admin</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Subjects" asp-action="Index">Manage Subjects</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Resources" asp-action="Index">Learning Resources</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Reports" asp-action="ImportMarks">Import Marks (CSV/TXT)</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="RuleSettings">Rule Thresholds</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Users">Manage Users</a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="About">How It Works</a>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex align-items-center gap-3 text-white">
+                            @{
+                                // Unit III: Read DisplayName stored in Session (fallback to Claims if session expired)
+                                string displayName = Context.Session.GetString("DisplayName")
+                                    ?? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value
+                                    ?? User.Identity.Name
+                                    ?? "User";
+                                string roleName = User.IsInRole("Admin") ? "Admin" : "Teacher";
+                            }
+                            <span class="small">
+                                Signed in as <strong>@displayName</strong>
+                                <span class="badge bg-light text-dark ms-1">@roleName</span>
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-light">Sign Out</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="About">How It Works</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Sign In</a>
+                            </li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container pb-4">
+        <partial name="_FlashMessages" />
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted py-3 bg-white mt-auto no-print">
+        <div class="container d-flex justify-content-between small">
+            <span>&copy; 2026 - LearnLift | Personalized Remedial Learning Support (INT402)</span>
+            <a asp-controller="Home" asp-action="About" class="text-decoration-none text-teal">Human-in-the-Loop Guidelines</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Unit III: Synchronous Razor Section *@
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

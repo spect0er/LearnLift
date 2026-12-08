@@ -1,0 +1,211 @@
+@model LearnLift.Models.Student
+@using System.Text.Json
+@{
+    ViewData["Title"] = $"Student Profile - {Model.FullName}";
+    var assessments = ViewBag.Assessments as List<LearnLift.Models.Assessment> ?? new List<LearnLift.Models.Assessment>();
+    var attendances = ViewBag.Attendances as List<LearnLift.Models.Attendance> ?? new List<LearnLift.Models.Attendance>();
+    var plans = ViewBag.RemedialPlans as List<LearnLift.Models.RemedialPlan> ?? new List<LearnLift.Models.RemedialPlan>();
+    var progressRows = ViewBag.ProgressRows as List<LearnLift.Models.StudentProgressRow> ?? new List<LearnLift.Models.StudentProgressRow>();
+    double avgMarks = ViewBag.AverageMarks ?? 0.0;
+    double attendancePct = ViewBag.AttendancePercentage ?? 0.0;
+    string statusLabel = ViewBag.StatusLabel ?? "Regular Monitoring";
+    string? planStartDate = ViewBag.PlanStartDate as string;
+
+    var chartLabels = new List<string>();
+    var chartValues = new List<double>();
+    var chartPhases = new List<string>();
+    foreach (var row in progressRows)
+    {
+        chartLabels.Add($"{row.AssessmentDate:dd MMM} ({row.SubjectName})");
+        chartValues.Add(Math.Round(row.Percentage, 1));
+        if (!string.IsNullOrEmpty(planStartDate) && row.AssessmentDate.ToString("yyyy-MM-dd").CompareTo(planStartDate) >= 0)
+        {
+            chartPhases.Add("After Remedial Plan");
+        }
+        else
+        {
+            chartPhases.Add("Before Remedial Plan");
+        }
+    }
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="text-teal mb-0">Student Profile &amp; Progress</h2>
+        <small class="text-muted">Academic overview, remedial history, and marks trend over time.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Assessments" asp-action="Create" asp-route-studentId="@Model.Id" class="btn btn-sm btn-teal">+ Add Marks</a>
+        <a asp-controller="Analysis" asp-action="ReviewStudent" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-teal">Review &amp; Remedial Plan</a>
+        <a asp-controller="Reports" asp-action="StudentReport" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Printable Report</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back to List</a>
+    </div>
+</div>
+
+<partial name="_StudentSummaryCard" model="Model" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm stat-card p-3">
+            <div class="small text-muted">Average Marks</div>
+            <div class="fs-3 fw-bold text-teal">@avgMarks.ToString("0.0")%</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm stat-card p-3">
+            <div class="small text-muted">Overall Attendance</div>
+            <div class="fs-3 fw-bold text-teal">@attendancePct.ToString("0.0")%</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm @(statusLabel == "Needs Teacher Review" ? "stat-card-review" : "stat-card") p-3">
+            <div class="small text-muted">Monitoring Status</div>
+            <div class="mt-1">
+                <span class="badge @(statusLabel == "Needs Teacher Review" ? "badge-review" : "badge-regular") fs-6">
+                    @statusLabel
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold text-teal d-flex justify-content-between align-items-center">
+        <span>Marks Trend Over Time @(string.IsNullOrEmpty(planStartDate) ? "" : $"(Plan Start: {planStartDate})")</span>
+    </div>
+    <div class="card-body">
+        @if (progressRows.Count == 0)
+        {
+            <p class="text-muted mb-0">No assessments recorded yet for this learner.</p>
+        }
+        else
+        {
+            <canvas id="studentProgressChart" height="90"></canvas>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold text-teal">Assessment History (@assessments.Count)</div>
+            <div class="card-body p-0">
+                @if (assessments.Count == 0)
+                {
+                    <div class="p-3 text-muted">No assessments recorded.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Marks</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in assessments)
+                                {
+                                    double pct = a.MaxMarks > 0 ? Math.Round(a.MarksObtained * 100.0 / a.MaxMarks, 1) : 0;
+                                    <tr>
+                                        <td>@a.AssessmentDate.ToString("dd MMM yyyy")</td>
+                                        <td>@(a.Subject?.Name ?? "-")</td>
+                                        <td>@a.AssessmentType</td>
+                                        <td>@a.MarksObtained / @a.MaxMarks</td>
+                                        <td>@pct.ToString("0.0")%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold text-teal">Remedial Support Plans (@plans.Count)</div>
+            <div class="card-body">
+                @if (plans.Count == 0)
+                {
+                    <p class="text-muted mb-0">No remedial plans or review decisions recorded yet.</p>
+                }
+                else
+                {
+                    @foreach (var plan in plans)
+                    {
+                        <div class="border rounded p-2 mb-2 bg-light">
+                            <div class="d-flex justify-content-between">
+                                <strong>@(plan.Subject?.Name ?? "General Review")</strong>
+                                <span class="badge bg-secondary">@plan.Status</span>
+                            </div>
+                            <div class="small mt-1"><strong>Activities:</strong> @plan.RecommendedActivities</div>
+                            @if (!string.IsNullOrWhiteSpace(plan.Notes))
+                            {
+                                <div class="small text-muted">@plan.Notes</div>
+                            }
+                            <div class="small text-muted mt-1">Start: @plan.StartDate.ToString("dd MMM yyyy") &bull; By @plan.CreatedBy</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (progressRows.Count > 0)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+        <script>
+            (function () {
+                const labels = @Html.Raw(JsonSerializer.Serialize(chartLabels));
+                const values = @Html.Raw(JsonSerializer.Serialize(chartValues));
+                const phases = @Html.Raw(JsonSerializer.Serialize(chartPhases));
+
+                const pointColors = phases.map(p => p === 'After Remedial Plan' ? '#0d9488' : '#0f4c5c');
+
+                const ctx = document.getElementById('studentProgressChart');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Marks Percentage (%)',
+                            data: values,
+                            borderColor: '#0f4c5c',
+                            backgroundColor: 'rgba(15, 76, 92, 0.12)',
+                            pointBackgroundColor: pointColors,
+                            pointRadius: 5,
+                            tension: 0.25,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: function (context) {
+                                        return phases[context.dataIndex];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}

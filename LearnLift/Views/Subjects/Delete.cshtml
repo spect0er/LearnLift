@@ -1,0 +1,20 @@
+@model LearnLift.Models.Subject
+@{
+    ViewData["Title"] = "Delete Subject";
+}
+
+<h2 class="text-teal mb-3">Confirm Subject Removal</h2>
+
+<div class="card border-0 shadow-sm col-lg-6">
+    <div class="card-body p-4">
+        <div class="alert alert-warning">
+            Are you sure you want to remove <strong>@Model.Code - @Model.Name</strong>?
+        </div>
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

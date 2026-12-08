@@ -1,0 +1,61 @@
+@model List<LearnLift.Models.AppUser>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="text-teal mb-0">System Users</h2>
+        <small class="text-muted">Manage Teacher and Admin portal accounts.</small>
+    </div>
+    <a asp-action="CreateUser" class="btn btn-teal">+ Create User</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Display Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@u.Username</td>
+                            <td>@u.DisplayName</td>
+                            <td>@u.Email</td>
+                            <td><span class="badge bg-secondary">@u.Role</span></td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge badge-regular">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-review">Disabled</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@u.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        @(u.IsActive ? "Disable" : "Enable")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

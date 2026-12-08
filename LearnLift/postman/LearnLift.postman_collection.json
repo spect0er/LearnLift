@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "LearnLift API",
+    "_postman_id": "a6f2e840-9e77-4b64-9a92-8a45c3c6b210",
+    "description": "INT402 Web API collection for Students CRUD, Student Performance Analysis, Cookie Login, and Health Check.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Login (Cookie Auth)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"teacher\",\n  \"password\": \"Teacher@123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3. Get All Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        }
+      }
+    },
+    {
+      "name": "4. Get Student By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "1"]
+        }
+      }
+    },
+    {
+      "name": "5. Get Student Analysis",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/2/analysis",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "2", "analysis"]
+        }
+      }
+    },
+    {
+      "name": "6. Create Student (Requires Cookie)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('createdStudentId', jsonData.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"BCA999\",\n  \"fullName\": \"Postman Test Student\",\n  \"className\": \"BCA Sem 5\",\n  \"section\": \"A\",\n  \"email\": \"bca999@student.edu.example\",\n  \"guardianContact\": \"9800099999\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        }
+      }
+    },
+    {
+      "name": "7. Update Student (Requires Cookie)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"BCA999\",\n  \"fullName\": \"Postman Updated Student\",\n  \"className\": \"BCA Sem 5\",\n  \"section\": \"B\",\n  \"email\": \"bca999@student.edu.example\",\n  \"guardianContact\": \"9800099998\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{createdStudentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{createdStudentId}}"]
+        }
+      }
+    },
+    {
+      "name": "8. Delete Student (Requires Cookie)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{createdStudentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{createdStudentId}}"]
+        }
+      }
+    },
+    {
+      "name": "9. Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "logout"]
+        }
+      }
+    }
+  ]
+}

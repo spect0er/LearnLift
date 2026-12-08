@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4">
+            <h3 class="text-teal mb-2">Access Restricted</h3>
+            <p class="text-muted">
+                You do not have permission to view this page. If you need coordinator/admin access, please sign in with an Administrator account.
+            </p>
+            <div class="mt-2">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-teal">Return to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>

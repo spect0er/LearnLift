@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "How It Works";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="text-teal mb-3">About LearnLift — Personalized Remedial Learning Support</h2>
+        <p class="lead">
+            This system helps teachers identify learners who may benefit from timely academic support, design personalized remedial plans, and track improvement over time.
+        </p>
+
+        <div class="alert alert-info border-0">
+            <strong>Human-in-the-Loop Principle:</strong> Every automated flag is a <em>suggestion</em> labelled
+            <strong>&ldquo;Needs Teacher Review&rdquo;</strong>. It is never automatic, punitive, or permanent. Teachers decide whether to accept the suggestion and start a remedial plan or dismiss it with context.
+        </div>
+
+        <h5 class="mt-4 text-teal">How the Evaluation Rules Work</h5>
+        <ul>
+            <li><strong>Marks Rule:</strong> Calculates each learner&rsquo;s total obtained marks divided by total maximum marks across assessments. If below the configured marks threshold (default 40%), the student is suggested for review.</li>
+            <li><strong>Attendance Rule:</strong> Calculates overall attendance percentage. If below the configured attendance threshold (default 75%), the student is suggested for review.</li>
+            <li><strong>Subject-Level Insights:</strong> Highlights individual subjects where a student&rsquo;s average falls below the marks threshold so remedial notes and practice sets target the exact topics needed.</li>
+            <li><strong>Configurable Thresholds:</strong> Administrators can adjust the Marks and Attendance thresholds anytime from <em>Admin &rarr; Rule Thresholds</em>.</li>
+        </ul>
+
+        <h5 class="mt-4 text-teal">Activity Recommendation Rules</h5>
+        <ul>
+            <li>Marks below 30%: Suggests <strong>Extra Teaching Session</strong> and <strong>Revision Notes</strong>.</li>
+            <li>Marks between 30% and threshold: Suggests <strong>Practice Questions</strong>.</li>
+            <li>Attendance below threshold: Suggests a <strong>Catch-up Session</strong> (Extra Teaching Session).</li>
+        </ul>
+    </div>
+</div>

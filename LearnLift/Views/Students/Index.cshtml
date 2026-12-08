@@ -1,0 +1,87 @@
+@model LearnLift.Models.StudentListViewModel
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="text-teal mb-0">Students</h2>
+        <small class="text-muted">Manage enrolled students and search by name, roll number, or class.</small>
+    </div>
+    <a asp-action="Create" class="btn btn-teal">+ Add Student</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        @* Unit III: QueryString search and class filter form using GET *@
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Search by Name or Roll Number</label>
+                <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="e.g. BCA501 or Aarav" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filter by Class / Semester</label>
+                <select name="classFilter" class="form-select">
+                    <option value="">All Classes</option>
+                    @foreach (var cls in Model.AvailableClasses)
+                    {
+                        <option value="@cls" selected="@(cls == Model.ClassFilter)">@cls</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-teal flex-grow-1">Search</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Students.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">
+                No students matched your filter. Try clearing the search criteria or add a new student.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Full Name</th>
+                            <th>Class / Semester</th>
+                            <th>Section</th>
+                            <th>Email</th>
+                            <th>Guardian Contact</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Students)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@s.RollNo</td>
+                                <td>@s.FullName</td>
+                                <td>@s.ClassName</td>
+                                <td>@s.Section</td>
+                                <td>@s.Email</td>
+                                <td>@s.GuardianContact</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-teal">Profile &amp; Progress</a>
+                                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model.Pagination" />

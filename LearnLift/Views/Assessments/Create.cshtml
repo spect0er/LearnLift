@@ -1,0 +1,75 @@
+@model LearnLift.Models.AssessmentFormViewModel
+@{
+    ViewData["Title"] = "Add Assessment";
+}
+
+<h2 class="text-teal mb-3">Add Assessment Marks</h2>
+
+<div class="card border-0 shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
+                    <option value="">-- Select Student --</option>
+                </select>
+                <span asp-validation-for="StudentId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SubjectId" class="form-label fw-semibold"></label>
+                <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select">
+                    <option value="">-- Select Subject --</option>
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="AssessmentType" class="form-label fw-semibold"></label>
+                    <select asp-for="AssessmentType" class="form-select">
+                        <option value="Quiz">Quiz</option>
+                        <option value="Assignment">Assignment</option>
+                        <option value="Midterm">Midterm</option>
+                        <option value="Final">Final</option>
+                    </select>
+                    <span asp-validation-for="AssessmentType" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AssessmentDate" class="form-label fw-semibold"></label>
+                    <input asp-for="AssessmentDate" class="form-control" />
+                    <span asp-validation-for="AssessmentDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="MarksObtained" class="form-label fw-semibold"></label>
+                    <input asp-for="MarksObtained" class="form-control" />
+                    <span asp-validation-for="MarksObtained" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="MaxMarks" class="form-label fw-semibold"></label>
+                    <input asp-for="MaxMarks" class="form-control" />
+                    <span asp-validation-for="MaxMarks" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Remarks" class="form-label fw-semibold"></label>
+                <input asp-for="Remarks" class="form-control" />
+                <span asp-validation-for="Remarks" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-teal">Save Marks</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

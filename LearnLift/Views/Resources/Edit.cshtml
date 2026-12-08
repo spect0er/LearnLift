@@ -1,0 +1,50 @@
+@model LearnLift.Models.LearningResource
+@{
+    ViewData["Title"] = "Edit Learning Resource";
+}
+
+<h2 class="text-teal mb-3">Edit Learning Resource</h2>
+
+<div class="card border-0 shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="SubjectId" class="form-label fw-semibold"></label>
+                    <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select"></select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ResourceType" class="form-label fw-semibold"></label>
+                    <select asp-for="ResourceType" class="form-select">
+                        <option value="Notes">Notes</option>
+                        <option value="Practice">Practice</option>
+                        <option value="Video Link">Video Link</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContentOrUrl" class="form-label fw-semibold"></label>
+                <textarea asp-for="ContentOrUrl" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ContentOrUrl" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-teal">Update Resource</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

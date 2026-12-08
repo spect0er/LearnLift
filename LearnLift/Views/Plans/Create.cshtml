@@ -1,0 +1,74 @@
+@model LearnLift.Models.RemedialPlanFormViewModel
+@{
+    ViewData["Title"] = "Create Remedial Plan";
+    var allActivities = ViewBag.AllActivities as string[] ?? Array.Empty<string>();
+}
+
+<h2 class="text-teal mb-3">Create Remedial Support Plan</h2>
+
+<div class="card border-0 shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
+                    <option value="">-- Select Student --</option>
+                </select>
+                <span asp-validation-for="StudentId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SubjectId" class="form-label fw-semibold"></label>
+                <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select">
+                    <option value="">-- Select Subject --</option>
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Recommended Activities</label>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var act in allActivities)
+                    {
+                        bool isChecked = Model.SelectedActivities.Contains(act);
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="SelectedActivities" value="@act"
+                                   id="act_@act.Replace(" ", "")" checked="@isChecked" />
+                            <label class="form-check-label" for="act_@act.Replace(" ", "")">@act</label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                    <input asp-for="StartDate" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label fw-semibold"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Planned">Planned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label fw-semibold"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-teal">Save Remedial Plan</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
